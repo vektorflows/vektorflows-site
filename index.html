@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VektorFlows — AI &amp; Workflow Automation for B2B Operations</title>
+  <meta name="description" content="VektorFlows builds reliable n8n and Make workflows, custom AI agents, CRM and API integrations, and human-in-the-loop operations for B2B teams." />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            vf: {
+              void: '#0A1018',
+              surface: '#0F1824',
+              card: '#131F2E',
+              border: '#1E2F42',
+              cyan: '#22D3EE',
+              teal: '#14B8A6',
+              emerald: '#10B981',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    /* Deep slate-charcoal base with subtle cyan-teal ambient light */
+    body {
+      background-color: #0A1018;
+      background-image:
+        radial-gradient(circle at 82% 16%, rgba(20, 184, 166, 0.12), transparent 42%),
+        radial-gradient(circle at 16% 84%, rgba(34, 211, 238, 0.11), transparent 46%),
+        linear-gradient(160deg, #0E1722 0%, #0A1018 55%, #070B11 100%);
+      color: #F8FAFC;
+      overflow-x: hidden;
+    }
+
+    /* Elevated slate-charcoal card surface */
+    .vf-surface {
+      background: linear-gradient(160deg, rgba(19, 31, 46, 0.9) 0%, rgba(15, 24, 36, 0.94) 100%);
+      border: 1px solid #1E2F42;
+      box-shadow: 0 20px 44px -24px rgba(3, 7, 12, 0.85), inset 0 1px 0 rgba(248, 250, 252, 0.05);
+    }
+
+    /* Crisp typographic wordmark styled in the VF cyan-teal to white/silver gradient */
+    .vf-brand-wordmark {
+      background-image: linear-gradient(95deg, #22D3EE 0%, #14B8A6 36%, #ECFEFF 72%, #E2E8F0 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      line-height: 1;
+      filter: drop-shadow(0 0 14px rgba(34, 211, 238, 0.16));
+    }
+
+    /* Node pulse animation during demo run */
+    @keyframes nodePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(34, 211, 238, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(34, 211, 238, 0); }
+    }
+    .node-active {
+      border-color: #22D3EE !important;
+      background-color: rgba(34, 211, 238, 0.1) !important;
+      animation: nodePulse 1.5s infinite;
+    }
+    .node-done {
+      border-color: #10B981 !important;
+      background-color: rgba(16, 185, 129, 0.08) !important;
+    }
+
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #070B11;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #1E2F42;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #22D3EE;
+    }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-[#22D3EE]/30 selection:text-[#F8FAFC]">
+
+  <!-- ==================== FIXED FULL-SCREEN WATERMARK & DIAGONAL CYAN-TEAL BACKDROP ==================== -->
+  <div aria-hidden="true" style="position: fixed; inset: 0; pointer-events: none; z-index: 0;" class="overflow-hidden flex items-center justify-center">
+    <!-- Subtle diagonal geometric planes and cyan-teal light streaks -->
+    <svg class="absolute inset-0 w-full h-full opacity-65" viewBox="0 0 1440 900" fill="none" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bgFacetA" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#1E2F42" stop-opacity="0.45" />
+          <stop offset="100%" stop-color="#0A1018" stop-opacity="0.02" />
+        </linearGradient>
+        <linearGradient id="bgFacetB" x1="100%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stop-color="#131F2E" stop-opacity="0.52" />
+          <stop offset="100%" stop-color="#14B8A6" stop-opacity="0.06" />
+        </linearGradient>
+        <linearGradient id="bgBeam" x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#14B8A6" stop-opacity="0" />
+          <stop offset="50%" stop-color="#14B8A6" stop-opacity="0.48" />
+          <stop offset="76%" stop-color="#22D3EE" stop-opacity="0.24" />
+          <stop offset="100%" stop-color="#22D3EE" stop-opacity="0" />
+        </linearGradient>
+      </defs>
+
+      <polygon points="0,0 560,0 180,900 0,900" fill="url(#bgFacetA)" />
+      <polygon points="660,0 1440,0 1440,640 860,900" fill="url(#bgFacetB)" />
+      <line x1="110" y1="620" x2="450" y2="295" stroke="url(#bgBeam)" stroke-width="2.2" stroke-linecap="round" />
+      <line x1="940" y1="340" x2="1270" y2="25" stroke="url(#bgBeam)" stroke-width="2" stroke-linecap="round" />
+      <line x1="990" y1="820" x2="1325" y2="500" stroke="url(#bgBeam)" stroke-width="2.2" stroke-linecap="round" />
+    </svg>
+
+    <!-- Steady large-scale interlocking ribbon VF monogram across viewport -->
+    <div class="w-[82vw] max-w-[980px] aspect-[120/76] opacity-[0.065] select-none flex items-center justify-center">
+      <svg viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+        <defs>
+          <linearGradient id="wmLeftGrad" x1="8" y1="8" x2="52" y2="68" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#22D3EE" />
+            <stop offset="55%" stop-color="#14B8A6" />
+            <stop offset="100%" stop-color="#0D9488" />
+          </linearGradient>
+          <linearGradient id="wmRightGrad" x1="34" y1="68" x2="110" y2="12" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#14B8A6" />
+            <stop offset="50%" stop-color="#22D3EE" />
+            <stop offset="100%" stop-color="#67E8F9" />
+          </linearGradient>
+          <linearGradient id="wmFoldGrad" x1="48" y1="18" x2="88" y2="54" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#0F172A" />
+            <stop offset="100%" stop-color="#115E59" />
+          </linearGradient>
+        </defs>
+        <path d="M9 12H23.5L43.5 64H30.5L9 12Z" fill="url(#wmLeftGrad)" />
+        <path d="M52 24H89L83.5 36H48L52 24Z" fill="url(#wmFoldGrad)" />
+        <path d="M47 43H82L77.5 54H43L47 43Z" fill="url(#wmFoldGrad)" />
+        <path d="M30.5 64C34.5 64 37.5 61.5 39.2 57.2L57.5 12H111L104.5 26.5H68.2L51.8 64H30.5Z" fill="url(#wmRightGrad)" />
+        <path d="M45.5 64L53.2 44.5C55.4 39.2 60.2 36.2 66.2 36.2H94.5L88.2 50.2H65.5L59.6 64H45.5Z" fill="url(#wmRightGrad)" />
+      </svg>
+    </div>
+  </div>
+
+  <!-- Shared Interlocking Ribbon VF Emblem Template -->
+  <template id="vf-ribbon-emblem">
+    <svg viewBox="0 0 120 76" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+      <defs>
+        <linearGradient id="vfLeftGrad" x1="8" y1="8" x2="52" y2="68" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#22D3EE" />
+          <stop offset="55%" stop-color="#14B8A6" />
+          <stop offset="100%" stop-color="#0F766E" />
+        </linearGradient>
+        <linearGradient id="vfRightGrad" x1="34" y1="68" x2="110" y2="12" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#14B8A6" />
+          <stop offset="50%" stop-color="#22D3EE" />
+          <stop offset="100%" stop-color="#67E8F9" />
+        </linearGradient>
+        <linearGradient id="vfFoldGrad" x1="48" y1="18" x2="88" y2="54" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#0F172A" />
+          <stop offset="100%" stop-color="#115E59" />
+        </linearGradient>
+        <linearGradient id="vfBeamGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+          <stop offset="0%" stop-color="#14B8A6" stop-opacity="0.25" />
+          <stop offset="55%" stop-color="#ECFEFF" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#22D3EE" stop-opacity="0.4" />
+        </linearGradient>
+      </defs>
+
+      <!-- Left outer stroke of V -->
+      <path d="M9 12H23.5L43.5 64H30.5L9 12Z" fill="url(#vfLeftGrad)" />
+      <path d="M15.5 12L35.5 62" stroke="url(#vfBeamGrad)" stroke-width="1.6" stroke-linecap="round" opacity="0.72" />
+
+      <!-- Under-fold bridge connecting V into F -->
+      <path d="M52 24H89L83.5 36H48L52 24Z" fill="url(#vfFoldGrad)" />
+      <path d="M47 43H82L77.5 54H43L47 43Z" fill="url(#vfFoldGrad)" />
+
+      <!-- Continuous interlocking ribbon forming right leg of V + top bar of F -->
+      <path d="M30.5 64C34.5 64 37.5 61.5 39.2 57.2L57.5 12H111L104.5 26.5H68.2L51.8 64H30.5Z" fill="url(#vfRightGrad)" />
+
+      <!-- Lower ribbon leg & middle bar of F -->
+      <path d="M45.5 64L53.2 44.5C55.4 39.2 60.2 36.2 66.2 36.2H94.5L88.2 50.2H65.5L59.6 64H45.5Z" fill="url(#vfRightGrad)" />
+
+      <!-- Crisp ribbon crease highlights -->
+      <path d="M35.5 61.5L60.5 15.5H105.5" stroke="url(#vfBeamGrad)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+      <path d="M50.5 61.5L57.5 44C59.2 40.2 62.5 38.6 66.8 38.6H90.5" stroke="url(#vfBeamGrad)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" opacity="0.88" />
+    </svg>
+  </template>
+
+  <div class="relative z-10">
+
+    <!-- ==================== STICKY NAVIGATION ==================== -->
+    <header class="sticky top-0 z-50 border-b border-[#1E2F42] bg-[#0A1018]/88 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <!-- Brand Logo -->
+        <a href="#" class="flex items-center gap-2.5 group">
+          <div class="w-11 h-7 flex items-center justify-center group-hover:scale-105 transition shrink-0">
+            <div class="w-full h-full flex items-center justify-center" data-vf-logo></div>
+          </div>
+          <span class="vf-brand-wordmark text-sm sm:text-base uppercase group-hover:brightness-110 transition">
+            VEKTORFLOWS
+          </span>
+        </a>
+
+        <!-- Desktop Nav Links -->
+        <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-300">
+          <a href="#solutions" class="hover:text-[#22D3EE] transition">Solutions</a>
+          <a href="#process" class="hover:text-[#22D3EE] transition">How We Work</a>
+          <a href="#use-cases" class="hover:text-[#22D3EE] transition">Use Cases</a>
+          <a href="#stack" class="hover:text-[#22D3EE] transition">Architecture &amp; Stack</a>
+        </nav>
+
+        <!-- Desktop & Mobile CTA + Menu Button -->
+        <div class="flex items-center gap-3">
+          <a href="#contact" class="hidden sm:inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#22D3EE] hover:bg-[#14B8A6] text-slate-950 font-semibold text-sm transition shadow-md shadow-[#22D3EE]/15">
+            <span>Book Architecture Call</span>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+          </a>
+
+          <!-- Mobile Menu Toggle -->
+          <button id="mobile-menu-btn" aria-label="Toggle Menu" class="md:hidden p-2.5 rounded-lg border border-[#1E2F42] bg-[#131F2E]/90 text-slate-300 hover:text-white">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Dropdown Menu -->
+      <div id="mobile-menu" class="hidden md:hidden border-t border-[#1E2F42] bg-[#0F1824] px-4 py-4 space-y-3">
+        <a href="#solutions" class="block py-2 text-sm font-medium text-slate-300 hover:text-[#22D3EE] mobile-link">Solutions</a>
+        <a href="#process" class="block py-2 text-sm font-medium text-slate-300 hover:text-[#22D3EE] mobile-link">How We Work</a>
+        <a href="#use-cases" class="block py-2 text-sm font-medium text-slate-300 hover:text-[#22D3EE] mobile-link">Use Cases</a>
+        <a href="#stack" class="block py-2 text-sm font-medium text-slate-300 hover:text-[#22D3EE] mobile-link">Architecture &amp; Stack</a>
+        <a href="#contact" class="block w-full text-center py-2.5 rounded-lg bg-[#22D3EE] text-slate-950 font-semibold text-sm mobile-link">Book Architecture Call</a>
+      </div>
+    </header>
+
+    <!-- ==================== HERO SECTION ==================== -->
+    <section class="relative pt-14 pb-20 lg:pt-24 lg:pb-24 border-b border-[#1E2F42] overflow-hidden">
+      <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+
+          <!-- Left Value Proposition -->
+          <div class="lg:col-span-6 space-y-6">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full border border-[#14B8A6]/35 bg-[#131F2E]/90 text-[#22D3EE] text-xs font-mono tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span>n8n • Make • Custom AI Agents • APIs &amp; CRM</span>
+            </div>
+
+            <h1 class="text-3xl sm:text-5xl lg:text-[52px] font-extrabold tracking-tight text-white leading-[1.12]">
+              AI Agents &amp; Workflow Automation Built for <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#22D3EE] via-[#14B8A6] to-[#38BDF8]">Real B2B Operations.</span>
+            </h1>
+
+            <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+              We replace repetitive manual handoffs with reliable, cloud or self-hosted workflows—connecting your CRM, documents, voice notes, and internal tools with clear controls.
+            </p>
+
+            <!-- CTAs -->
+            <div class="flex flex-col sm:flex-row gap-3.5 pt-2">
+              <a href="#contact" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl bg-[#22D3EE] hover:bg-[#14B8A6] text-slate-950 font-semibold text-sm sm:text-base transition shadow-lg shadow-[#22D3EE]/15">
+                <span>Request a Workflow Audit</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </a>
+              <a href="#use-cases" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl border border-[#1E2F42] bg-[#131F2E]/85 hover:bg-[#18273A] hover:border-[#14B8A6]/50 text-slate-200 font-medium text-sm sm:text-base transition">
+                <span>Explore Use Cases</span>
+              </a>
+            </div>
+
+            <!-- Trust Mini-Metrics -->
+            <div class="grid grid-cols-3 gap-4 pt-4 border-t border-[#1E2F42] max-w-lg">
+              <div>
+                <div class="text-xl sm:text-2xl font-bold text-white font-mono">n8n / Make</div>
+                <div class="text-xs text-slate-400 mt-0.5">Cloud or EU Server</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-bold text-[#22D3EE] font-mono">5–10 Days</div>
+                <div class="text-xs text-slate-400 mt-0.5">To Working Prototype</div>
+              </div>
+              <div>
+                <div class="text-xl sm:text-2xl font-bold text-emerald-400 font-mono">24/7</div>
+                <div class="text-xs text-slate-400 mt-0.5">Deterministic Execution</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Column: Interactive Live Workflow Simulator -->
+          <div class="lg:col-span-6">
+            <div class="vf-surface rounded-2xl shadow-2xl shadow-black/50 overflow-hidden">
+              <!-- Simulator Header Bar -->
+              <div class="px-4 sm:px-5 py-3.5 bg-[#0F1824] border-b border-[#1E2F42] flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-3 h-3 rounded-full bg-rose-500/80"></span>
+                  <span class="w-3 h-3 rounded-full bg-amber-500/80"></span>
+                  <span class="w-3 h-3 rounded-full bg-emerald-500/80"></span>
+                  <span class="ml-2 text-xs font-mono text-slate-400 truncate">n8n://production/intake-agent.json</span>
+                </div>
+                <button id="run-demo-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs transition cursor-pointer shadow-sm">
+                  <svg id="play-icon" class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path d="M6.3 2.841A1.5 1.5 0 004 4.11V15.89a1.5 1.5 0 002.3 1.269l9.344-5.89a1.5 1.5 0 000-2.538L6.3 2.84z"/></svg>
+                  <span id="run-demo-text">Run Demo Flow</span>
+                </button>
+              </div>
+
+              <!-- Workflow Nodes Canvas -->
+              <div class="p-4 sm:p-6 space-y-3.5">
+                <!-- Node 1 -->
+                <div id="sim-node-1" class="rounded-xl border border-[#1E2F42] bg-[#0F1824]/85 p-3.5 transition-all duration-300 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-[#22D3EE]/15 border border-[#22D3EE]/30 flex items-center justify-center text-[#22D3EE] shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-xs font-mono text-[#22D3EE]">01 • TRIGGER</div>
+                      <div class="text-sm font-semibold text-white">Inbound Client Email &amp; Voice Note</div>
+                    </div>
+                  </div>
+                  <span id="sim-badge-1" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#131F2E] text-slate-400">Ready</span>
+                </div>
+
+                <!-- Connector -->
+                <div class="flex justify-center">
+                  <div class="h-3 w-0.5 bg-[#1E2F42]"></div>
+                </div>
+
+                <!-- Node 2 -->
+                <div id="sim-node-2" class="rounded-xl border border-[#1E2F42] bg-[#0F1824]/85 p-3.5 transition-all duration-300 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-[#14B8A6]/15 border border-[#14B8A6]/30 flex items-center justify-center text-[#14B8A6] shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-xs font-mono text-[#14B8A6]">02 • AI &amp; SCHEMA LAYER</div>
+                      <div class="text-sm font-semibold text-white">Payload Normalization + LLM Structuring</div>
+                    </div>
+                  </div>
+                  <span id="sim-badge-2" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#131F2E] text-slate-400">Idle</span>
+                </div>
+
+                <!-- Connector -->
+                <div class="flex justify-center">
+                  <div class="h-3 w-0.5 bg-[#1E2F42]"></div>
+                </div>
+
+                <!-- Node 3 -->
+                <div id="sim-node-3" class="rounded-xl border border-[#1E2F42] bg-[#0F1824]/85 p-3.5 transition-all duration-300 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-[#22D3EE]/15 border border-[#22D3EE]/30 flex items-center justify-center text-[#22D3EE] shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-xs font-mono text-[#22D3EE]">03 • CRM &amp; TASK SYNC</div>
+                      <div class="text-sm font-semibold text-white">Create Record, Deadlines &amp; CRM Deal</div>
+                    </div>
+                  </div>
+                  <span id="sim-badge-3" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#131F2E] text-slate-400">Idle</span>
+                </div>
+
+                <!-- Connector -->
+                <div class="flex justify-center">
+                  <div class="h-3 w-0.5 bg-[#1E2F42]"></div>
+                </div>
+
+                <!-- Node 4 -->
+                <div id="sim-node-4" class="rounded-xl border border-[#1E2F42] bg-[#0F1824]/85 p-3.5 transition-all duration-300 flex items-center justify-between gap-3">
+                  <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-lg bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0">
+                      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+                    </div>
+                    <div>
+                      <div class="text-xs font-mono text-emerald-400">04 • HUMAN-IN-THE-LOOP</div>
+                      <div class="text-sm font-semibold text-white">Telegram / Slack One-Tap Approval</div>
+                    </div>
+                  </div>
+                  <span id="sim-badge-4" class="text-[11px] font-mono px-2 py-0.5 rounded bg-[#131F2E] text-slate-400">Idle</span>
+                </div>
+
+                <!-- Execution Log Console -->
+                <div class="mt-4 rounded-xl bg-[#070B11] border border-[#1E2F42] p-3.5 font-mono text-xs">
+                  <div class="flex items-center justify-between text-slate-500 mb-1.5">
+                    <span>EXECUTION LOG</span>
+                    <span id="sim-metric" class="text-emerald-400 font-semibold">Est. saved: 18 mins / task</span>
+                  </div>
+                  <div id="sim-log" class="text-slate-300 leading-relaxed min-h-[42px]">
+                    Click <span class="text-emerald-400 font-semibold">"Run Demo Flow"</span> to simulate live packet processing across nodes.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CENTERED BRAND SHOWCASE BLOCK ==================== -->
+    <section aria-label="VektorFlows Brand Showcase" class="py-14 lg:py-16 border-b border-[#1E2F42]">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="vf-surface rounded-2xl px-6 py-10 sm:px-10 sm:py-12 flex flex-col items-center text-center shadow-2xl shadow-black/45">
+          <div class="w-28 h-20 sm:w-36 sm:h-24 mb-5 flex items-center justify-center" data-vf-logo></div>
+          <div class="vf-brand-wordmark text-3xl sm:text-5xl lg:text-6xl uppercase">
+            VEKTORFLOWS
+          </div>
+          <div class="mt-3 text-xs sm:text-sm font-mono font-semibold tracking-[0.22em] text-[#22D3EE] uppercase">
+            AI &amp; WORKFLOW AUTOMATION
+          </div>
+          <p class="mt-4 max-w-2xl text-sm sm:text-base text-slate-300 leading-relaxed">
+            A digital workflow automation agency building deterministic n8n and Make pipelines, custom AI agents, and API integrations for modern B2B teams.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CORE SOLUTIONS ==================== -->
+    <section id="solutions" class="py-20 lg:py-24 border-b border-[#1E2F42]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-14">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#14B8A6] mb-2">Core Capabilities</div>
+          <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            Deterministic Automation Meets Practical AI.
+          </h2>
+          <p class="mt-3 text-slate-400 text-base sm:text-lg">
+            We don't build fragile demos. We engineer resilient workflows that handle edge cases, validate outputs, and save hours every week.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          <!-- Card 1 -->
+          <div class="group vf-surface rounded-2xl hover:border-[#22D3EE]/50 p-7 transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-[#22D3EE]/10 border border-[#22D3EE]/25 flex items-center justify-center text-[#22D3EE] mb-6 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-3">Custom AI Agents &amp; Document / Voice Processing</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">
+                Automated intake pipelines for incoming emails, PDFs, quotes, and voice memos. Extracts structured fields, drafts responses, and creates tasks with human approval when needed.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-[#1E2F42] flex flex-wrap gap-2 text-xs font-mono text-[#22D3EE]">
+              <span class="px-2.5 py-1 rounded bg-[#22D3EE]/10">Voice-to-Task</span>
+              <span class="px-2.5 py-1 rounded bg-[#22D3EE]/10">PDF Parsing</span>
+              <span class="px-2.5 py-1 rounded bg-[#22D3EE]/10">JSON Schemas</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="group vf-surface rounded-2xl hover:border-[#14B8A6]/50 p-7 transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-[#14B8A6]/10 border border-[#14B8A6]/25 flex items-center justify-center text-[#14B8A6] mb-6 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-3">End-to-End Workflow Orchestration (n8n &amp; Make)</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">
+                Reliable API and webhook integrations connecting HubSpot, Pipedrive, Google Workspace, Notion, Slack, and Telegram. Eliminate copy-paste errors and brittle manual handoffs across tools.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-[#1E2F42] flex flex-wrap gap-2 text-xs font-mono text-[#14B8A6]">
+              <span class="px-2.5 py-1 rounded bg-[#14B8A6]/10">n8n</span>
+              <span class="px-2.5 py-1 rounded bg-[#14B8A6]/10">Make</span>
+              <span class="px-2.5 py-1 rounded bg-[#14B8A6]/10">REST / Webhooks</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="group vf-surface rounded-2xl hover:border-emerald-500/50 p-7 transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 mb-6 group-hover:scale-105 transition">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2"/></svg>
+              </div>
+              <h3 class="text-xl font-bold text-white mb-3">Dedicated Deployments &amp; Full Ownership</h3>
+              <p class="text-slate-400 text-sm leading-relaxed">
+                Clean, maintainable automation setups on cloud platforms or optional EU servers (such as Hetzner) with encrypted credentials, error retries, and complete workflow ownership for your team.
+              </p>
+            </div>
+            <div class="mt-6 pt-4 border-t border-[#1E2F42] flex flex-wrap gap-2 text-xs font-mono text-emerald-300">
+              <span class="px-2.5 py-1 rounded bg-emerald-500/10">Self-Hosted Option</span>
+              <span class="px-2.5 py-1 rounded bg-emerald-500/10">Error Retries</span>
+              <span class="px-2.5 py-1 rounded bg-emerald-500/10">Full IP Ownership</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW WE WORK ==================== -->
+    <section id="process" class="py-20 lg:py-24 bg-[#0F1824]/75 border-b border-[#1E2F42]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="max-w-3xl mb-14">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#14B8A6] mb-2">Delivery Methodology</div>
+          <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+            From Bottleneck Audit to Production in Days.
+          </h2>
+          <p class="mt-3 text-slate-400 text-base sm:text-lg">
+            Clear milestones, practical scoping, and full ownership of your workflows and credentials.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+          <!-- Step 01 -->
+          <div class="relative vf-surface rounded-2xl p-7">
+            <div class="text-3xl font-extrabold font-mono text-[#22D3EE]/90 mb-4">01</div>
+            <h3 class="text-xl font-bold text-white mb-2.5">Process Audit &amp; Architecture</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              We map your current manual steps, pinpoint high-ROI bottlenecks, check API and data requirements, and outline a clear workflow blueprint before building.
+            </p>
+          </div>
+
+          <!-- Step 02 -->
+          <div class="relative vf-surface rounded-2xl p-7">
+            <div class="text-3xl font-extrabold font-mono text-[#14B8A6]/90 mb-4">02</div>
+            <h3 class="text-xl font-bold text-white mb-2.5">Rapid Working Prototype</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              In days—not months—you test a live modular flow on real sample payloads. We refine edge cases, AI prompts, and human approval checkpoints together.
+            </p>
+          </div>
+
+          <!-- Step 03 -->
+          <div class="relative vf-surface rounded-2xl p-7">
+            <div class="text-3xl font-extrabold font-mono text-emerald-400/90 mb-4">03</div>
+            <h3 class="text-xl font-bold text-white mb-2.5">Production &amp; Ongoing Care</h3>
+            <p class="text-slate-400 text-sm leading-relaxed">
+              We launch with failure alerts, execution logs, clean documentation, and smooth handover—plus optional ongoing maintenance as your operations grow.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== INTERACTIVE USE CASES ==================== -->
+    <section id="use-cases" class="py-20 lg:py-24 border-b border-[#1E2F42]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div class="max-w-2xl">
+            <div class="text-xs font-mono uppercase tracking-widest text-[#14B8A6] mb-2">Production Blueprints</div>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+              Real B2B Workflows We Automate
+            </h2>
+            <p class="mt-3 text-slate-400 text-base">
+              Switch between scenarios below to see how manual operations transform into automated pipelines.
+            </p>
+          </div>
+
+          <!-- Before / After Toggle -->
+          <div class="inline-flex items-center p-1 rounded-xl border border-[#1E2F42] bg-[#0F1824] self-start">
+            <button id="toggle-after" class="px-4 py-2 rounded-lg bg-[#22D3EE] text-slate-950 font-semibold text-xs sm:text-sm transition cursor-pointer">
+              After VektorFlows
+            </button>
+            <button id="toggle-before" class="px-4 py-2 rounded-lg text-slate-400 hover:text-white font-medium text-xs sm:text-sm transition cursor-pointer">
+              Before (Manual)
+            </button>
+          </div>
+        </div>
+
+        <!-- Use Case Tabs -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Tab Selectors -->
+          <div class="lg:col-span-4 space-y-3">
+            <button data-case="intake" class="case-tab w-full text-left p-4 rounded-xl border border-[#22D3EE]/60 bg-[#22D3EE]/10 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono text-[#22D3EE]">SCENARIO 01</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300">-85% manual entry</span>
+              </div>
+              <div class="text-base font-bold text-white mt-1.5">Client &amp; Document Intake Pipeline</div>
+              <div class="text-xs text-slate-400 mt-1">Emails, PDFs &amp; voice notes → structured tasks &amp; records</div>
+            </button>
+
+            <button data-case="outreach" class="case-tab w-full text-left p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/85 hover:border-[#14B8A6]/40 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono text-slate-400">SCENARIO 02</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-[#22D3EE]/15 text-[#22D3EE]">Zero lost leads</span>
+              </div>
+              <div class="text-base font-bold text-white mt-1.5">Automated B2B Lead &amp; CRM Engine</div>
+              <div class="text-xs text-slate-400 mt-1">Enrichment, ICP qualification &amp; CRM deduplication</div>
+            </button>
+
+            <button data-case="ops" class="case-tab w-full text-left p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/85 hover:border-[#14B8A6]/40 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-mono text-slate-400">SCENARIO 03</span>
+                <span class="text-xs font-mono px-2 py-0.5 rounded bg-[#14B8A6]/15 text-[#14B8A6]">10+ hrs/wk saved</span>
+              </div>
+              <div class="text-base font-bold text-white mt-1.5">Operations Hub in Telegram &amp; Slack</div>
+              <div class="text-xs text-slate-400 mt-1">Daily digests, one-tap approvals &amp; instant error alerts</div>
+            </button>
+          </div>
+
+          <!-- Tab Detail Panel -->
+          <div class="lg:col-span-8 vf-surface rounded-2xl p-6 sm:p-8">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#1E2F42]">
+              <div>
+                <span id="case-badge" class="inline-block text-xs font-mono px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 mb-2">
+                  AUTOMATED STATE • 85% LESS MANUAL ENTRY
+                </span>
+                <h3 id="case-title" class="text-xl sm:text-2xl font-bold text-white">
+                  Client &amp; Document Intake Pipeline
+                </h3>
+              </div>
+              <div id="case-stack" class="flex flex-wrap gap-1.5 text-xs font-mono text-slate-300">
+                <span class="px-2.5 py-1 rounded bg-[#0F1824] border border-[#1E2F42]">n8n</span>
+                <span class="px-2.5 py-1 rounded bg-[#0F1824] border border-[#1E2F42]">Speech-to-Text / LLM</span>
+                <span class="px-2.5 py-1 rounded bg-[#0F1824] border border-[#1E2F42]">Database / CRM</span>
+              </div>
+            </div>
+
+            <p id="case-summary" class="mt-5 text-slate-300 text-sm sm:text-base leading-relaxed">
+              Incoming emails, PDFs, and voice notes are transcribed, parsed into validated JSON fields, synced into your CRM or project database with deadlines, and routed for quick human sign-off before external replies go out.
+            </p>
+
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4" id="case-bullets">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TECH STACK & ARCHITECTURE STRIP ==================== -->
+    <section id="stack" class="py-16 bg-[#0F1824]/75 border-b border-[#1E2F42]">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-10">
+          <div class="text-xs font-mono uppercase tracking-widest text-[#14B8A6] mb-2">Engineering Stack</div>
+          <h2 class="text-xl sm:text-3xl font-bold text-white">Proven Tools. Full Workflow Ownership.</h2>
+          <p class="mt-2 text-sm text-slate-400">
+            You own your workflows, API keys, and hosting environment—with optional EU servers when needed.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5 sm:gap-4 max-w-5xl mx-auto font-mono text-xs sm:text-sm">
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#22D3EE]"></span>
+            <span>n8n Self-Hosted / Cloud</span>
+          </div>
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#14B8A6]"></span>
+            <span>Make Scenarios</span>
+          </div>
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#22D3EE]"></span>
+            <span>OpenAI / Gemini / Claude</span>
+          </div>
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+            <span>EU Server Option (Hetzner)</span>
+          </div>
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#14B8A6]"></span>
+            <span>PostgreSQL / Supabase</span>
+          </div>
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+            <span>HubSpot / Pipedrive</span>
+          </div>
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#22D3EE]"></span>
+            <span>Telegram &amp; Slack Bots</span>
+          </div>
+          <div class="p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90 flex items-center gap-3 text-slate-200">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#14B8A6]"></span>
+            <span>REST APIs &amp; Webhooks</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CONTACT & WEBHOOK-READY FORM ==================== -->
+    <section id="contact" class="py-20 lg:py-24">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
+
+          <!-- Left Info Column -->
+          <div class="lg:col-span-5 space-y-6">
+            <div class="text-xs font-mono uppercase tracking-widest text-[#14B8A6]">Let's Build</div>
+            <h2 class="text-2xl sm:text-4xl font-bold text-white tracking-tight">
+              Start with a 20-Minute Bottleneck Audit.
+            </h2>
+            <p class="text-slate-400 text-base leading-relaxed">
+              Tell us which manual process slows your team down. We will reply within 1 business day with a practical automation architecture and realistic scope.
+            </p>
+
+            <div class="space-y-4 pt-2">
+              <div class="flex items-center gap-3.5 p-3.5 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90">
+                <div class="w-10 h-10 rounded-lg bg-[#22D3EE]/10 text-[#22D3EE] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-400">Direct Email</div>
+                  <a href="mailto:vektorflow.ai@gmail.com" class="text-sm font-mono font-semibold text-white hover:text-[#22D3EE] transition">vektorflow.ai@gmail.com</a>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3.5 p-3.5 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90">
+                <div class="w-10 h-10 rounded-lg bg-[#14B8A6]/10 text-[#14B8A6] flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-400">Telegram Quick Chat</div>
+                  <span class="text-sm font-mono font-semibold text-white">@vektorflows</span>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3.5 p-3.5 rounded-xl border border-[#1E2F42] bg-[#131F2E]/90">
+                <div class="w-10 h-10 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center shrink-0">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                  <div class="text-xs text-slate-400">Response &amp; Delivery</div>
+                  <span class="text-sm font-medium text-slate-200">European Timezone Overlap • Async &amp; Call</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right Intake Form Column -->
+          <div class="lg:col-span-7">
+            <div class="vf-surface rounded-2xl p-6 sm:p-8 shadow-xl">
+              <form id="audit-form" class="space-y-5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="lead-name" class="block text-xs font-mono uppercase text-slate-400 mb-2">Your Name *</label>
+                    <input id="lead-name" name="name" type="text" required placeholder="Alex Weber"
+                      class="w-full px-4 py-3 rounded-xl bg-[#0A1018] border border-[#1E2F42] focus:border-[#22D3EE] focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+                  </div>
+                  <div>
+                    <label for="lead-email" class="block text-xs font-mono uppercase text-slate-400 mb-2">Work Email *</label>
+                    <input id="lead-email" name="email" type="email" required placeholder="alex@company.com"
+                      class="w-full px-4 py-3 rounded-xl bg-[#0A1018] border border-[#1E2F42] focus:border-[#22D3EE] focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+                  </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                  <div>
+                    <label for="lead-company" class="block text-xs font-mono uppercase text-slate-400 mb-2">Company / Website</label>
+                    <input id="lead-company" name="company" type="text" placeholder="company.com"
+                      class="w-full px-4 py-3 rounded-xl bg-[#0A1018] border border-[#1E2F42] focus:border-[#22D3EE] focus:outline-none text-sm text-white placeholder-slate-500 transition" />
+                  </div>
+                  <div>
+                    <label for="lead-bottleneck" class="block text-xs font-mono uppercase text-slate-400 mb-2">Primary Bottleneck</label>
+                    <select id="lead-bottleneck" name="bottleneck"
+                      class="w-full px-4 py-3 rounded-xl bg-[#0A1018] border border-[#1E2F42] focus:border-[#22D3EE] focus:outline-none text-sm text-white transition">
+                      <option value="Custom AI Agent (Docs / Email / Voice)">Custom AI Agent (Docs / Email / Voice)</option>
+                      <option value="n8n / Make Workflow Automation">n8n / Make Workflow Automation</option>
+                      <option value="API, Webhook & Backend Sync">API, Webhook &amp; Backend Sync</option>
+                      <option value="CRM & Lead Pipeline Sync">CRM &amp; Lead Pipeline Sync</option>
+                      <option value="Other / Full Process Audit">Other / Full Process Audit</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
+                  <label for="lead-brief" class="block text-xs font-mono uppercase text-slate-400 mb-2">Project Brief *</label>
+                  <textarea id="lead-brief" name="brief" rows="4" required placeholder="Briefly describe the tools you use and what your team currently does manually..."
+                    class="w-full px-4 py-3 rounded-xl bg-[#0A1018] border border-[#1E2F42] focus:border-[#22D3EE] focus:outline-none text-sm text-white placeholder-slate-500 transition"></textarea>
+                </div>
+
+                <!-- Collapsible Developer / n8n Webhook Config -->
+                <div class="rounded-xl border border-[#1E2F42] bg-[#0A1018]/85 p-3.5">
+                  <button type="button" id="webhook-toggle" class="w-full flex items-center justify-between text-xs font-mono text-slate-400 hover:text-[#22D3EE] transition cursor-pointer">
+                    <span class="flex items-center gap-2">
+                      <span class="w-2 h-2 rounded-full bg-[#22D3EE]"></span>
+                      <span>Developer / n8n Webhook Config (Optional)</span>
+                    </span>
+                    <span id="webhook-arrow">+ Expand</span>
+                  </button>
+
+                  <div id="webhook-panel" class="hidden mt-3 pt-3 border-t border-[#1E2F42] space-y-2.5">
+                    <label for="webhook-url" class="block text-[11px] font-mono text-slate-400">
+                      Paste your n8n or Make Webhook URL (saved locally in your browser):
+                    </label>
+                    <div class="flex flex-col sm:flex-row gap-2">
+                      <input id="webhook-url" type="url" placeholder="https://n8n.yourdomain.com/webhook/vektorflows-lead"
+                        class="flex-1 px-3 py-2 rounded-lg bg-[#0F1824] border border-[#1E2F42] text-xs font-mono text-[#22D3EE] focus:border-[#22D3EE] focus:outline-none" />
+                      <button type="button" id="save-webhook-btn" class="px-3 py-2 rounded-lg bg-[#131F2E] hover:bg-[#1E2F42] text-xs font-mono text-white transition cursor-pointer">
+                        Save URL
+                      </button>
+                    </div>
+                    <p id="webhook-status" class="text-[11px] font-mono text-slate-500">
+                      Mode: Simulated JSON payload preview (no external webhook set).
+                    </p>
+                  </div>
+                </div>
+
+                <button type="submit" id="submit-btn" class="w-full py-3.5 px-6 rounded-xl bg-[#22D3EE] hover:bg-[#14B8A6] text-slate-950 font-bold text-sm sm:text-base transition shadow-lg shadow-[#22D3EE]/15 cursor-pointer">
+                  Send Workflow Audit Request
+                </button>
+
+                <!-- Form Feedback / JSON Payload Preview -->
+                <div id="form-result" class="hidden rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2">
+                  <div class="flex items-center justify-between">
+                    <span id="form-result-title" class="text-sm font-semibold text-emerald-300">Request captured!</span>
+                    <button type="button" id="copy-payload-btn" class="text-xs font-mono px-2.5 py-1 rounded bg-[#0A1018] text-[#22D3EE] hover:text-white border border-[#1E2F42] cursor-pointer">
+                      Copy JSON
+                    </button>
+                  </div>
+                  <pre id="payload-preview" class="text-[11px] font-mono text-slate-300 bg-[#070B11] p-3 rounded-lg overflow-x-auto"></pre>
+                </div>
+              </form>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="border-t border-[#1E2F42] bg-[#070B11] py-10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-6 flex items-center justify-center shrink-0" data-vf-logo></div>
+          <span class="vf-brand-wordmark text-xs sm:text-sm uppercase">
+            VEKTORFLOWS
+          </span>
+          <span class="text-slate-600">•</span>
+          <span class="text-xs font-mono text-slate-400">AI &amp; Workflow Automation</span>
+        </div>
+
+        <div class="flex items-center gap-6 text-xs text-slate-400">
+          <a href="#solutions" class="hover:text-[#22D3EE] transition">Solutions</a>
+          <a href="#use-cases" class="hover:text-[#22D3EE] transition">Use Cases</a>
+          <a href="#contact" class="hover:text-[#22D3EE] transition">Audit</a>
+          <span>© 2026 VektorFlows</span>
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <!-- ==================== INTERACTIVE JAVASCRIPT ==================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      // Hydrate VF ribbon emblem across header, showcase, and footer
+      const vfTemplate = document.getElementById('vf-ribbon-emblem');
+      document.querySelectorAll('[data-vf-logo]').forEach(slot => {
+        if (vfTemplate && vfTemplate.content) {
+          slot.appendChild(vfTemplate.content.cloneNode(true));
+        }
+      });
+
+      // 1. Mobile Navigation Toggle
+      const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileMenuBtn.addEventListener('click', () => {
+        mobileMenu.classList.toggle('hidden');
+      });
+      document.querySelectorAll('.mobile-link').forEach(link => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // 2. Interactive Live Workflow Simulator
+      const runDemoBtn = document.getElementById('run-demo-btn');
+      const runDemoText = document.getElementById('run-demo-text');
+      const simLog = document.getElementById('sim-log');
+      let isSimulating = false;
+
+      const simSteps = [
+        {
+          node: 'sim-node-1',
+          badge: 'sim-badge-1',
+          badgeText: '200 OK',
+          log: '<span class="text-[#22D3EE]">[00.2s]</span> Webhook received: client request + 1.4MB PDF attachment.'
+        },
+        {
+          node: 'sim-node-2',
+          badge: 'sim-badge-2',
+          badgeText: 'Schema OK',
+          log: '<span class="text-[#14B8A6]">[01.1s]</span> Payload normalized &amp; validated; AI agent extracted 3 structured tasks &amp; due dates.'
+        },
+        {
+          node: 'sim-node-3',
+          badge: 'sim-badge-3',
+          badgeText: 'Synced',
+          log: '<span class="text-[#22D3EE]">[01.8s]</span> Record #VF-208 created in database &amp; CRM deal stage updated.'
+        },
+        {
+          node: 'sim-node-4',
+          badge: 'sim-badge-4',
+          badgeText: 'Approved',
+          log: '<span class="text-emerald-400">[02.3s]</span> Approval card dispatched to Telegram Ops Hub. <span class="text-white font-semibold">Workflow complete (18 mins saved).</span>'
+        }
+      ];
+
+      runDemoBtn.addEventListener('click', async () => {
+        if (isSimulating) return;
+        isSimulating = true;
+        runDemoText.textContent = 'Running...';
+        runDemoBtn.classList.add('opacity-80');
+
+        // Reset nodes
+        simSteps.forEach((s, idx) => {
+          const n = document.getElementById(s.node);
+          const b = document.getElementById(s.badge);
+          n.classList.remove('node-active', 'node-done');
+          b.textContent = idx === 0 ? 'Ready' : 'Queued';
+          b.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-[#131F2E] text-slate-400';
+        });
+
+        for (let i = 0; i < simSteps.length; i++) {
+          const step = simSteps[i];
+          const nodeEl = document.getElementById(step.node);
+          const badgeEl = document.getElementById(step.badge);
+
+          nodeEl.classList.add('node-active');
+          badgeEl.textContent = 'Running...';
+          badgeEl.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-[#22D3EE]/20 text-[#22D3EE]';
+          simLog.innerHTML = step.log;
+
+          await new Promise(r => setTimeout(r, 850));
+
+          nodeEl.classList.remove('node-active');
+          nodeEl.classList.add('node-done');
+          badgeEl.textContent = step.badgeText;
+          badgeEl.className = 'text-[11px] font-mono px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300';
+        }
+
+        runDemoText.textContent = 'Run Again';
+        runDemoBtn.classList.remove('opacity-80');
+        isSimulating = false;
+      });
+
+      // 3. Use Cases Tabs & Before/After Toggle
+      const useCasesData = {
+        intake: {
+          title: 'Client & Document Intake Pipeline',
+          stack: ['n8n', 'Speech-to-Text / LLM', 'Database / CRM', 'Telegram Review'],
+          after: {
+            badge: 'AUTOMATED STATE • 85% LESS MANUAL ENTRY',
+            badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
+            summary: 'Incoming emails, PDFs, and voice notes are transcribed, parsed into validated JSON fields, synced into your CRM or project database with deadlines, and routed for quick human sign-off before external replies go out.',
+            bullets: [
+              { label: 'Intake Time', value: 'Under 30 seconds per request' },
+              { label: 'Structured Output', value: 'Strict JSON fields with fallback checks' },
+              { label: 'Deadline Tracking', value: 'Auto-extracted dates synced to tasks & DB' },
+              { label: 'Traceability', value: 'Full execution log for every processed item' }
+            ]
+          },
+          before: {
+            badge: 'MANUAL STATE • HIGH BOTTLENECK RISK',
+            badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/25',
+            summary: 'Team members manually read long threads, listen to voice notes, copy details into spreadsheets or CRM records, and risk missing deadlines or inconsistent formatting.',
+            bullets: [
+              { label: 'Intake Time', value: '15–25 minutes of manual copy-paste per request' },
+              { label: 'Structured Output', value: 'Inconsistent notes across tools and docs' },
+              { label: 'Deadline Tracking', value: 'Manual task entry prone to oversight' },
+              { label: 'Traceability', value: 'Scattered across inboxes and chats' }
+            ]
+          }
+        },
+        outreach: {
+          title: 'Automated B2B Lead & CRM Engine',
+          stack: ['n8n / Make', 'HubSpot / Pipedrive', 'Enrichment API', 'Slack Alerts'],
+          after: {
+            badge: 'AUTOMATED STATE • ZERO LOST LEADS',
+            badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
+            summary: 'Every inbound form, reply, or signup is enriched with company details, scored against your target profile, deduplicated in HubSpot or Pipedrive, and routed to the right owner with a clean summary.',
+            bullets: [
+              { label: 'Response Speed', value: 'Instant Slack alert + CRM record in < 10s' },
+              { label: 'Data Hygiene', value: 'Automatic domain deduplication & formatting' },
+              { label: 'Lead Scoring', value: 'Structured qualification before sales outreach' },
+              { label: 'Follow-Up', value: 'Automated reminders when leads stall' }
+            ]
+          },
+          before: {
+            badge: 'MANUAL STATE • SLOW FOLLOW-UP',
+            badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/25',
+            summary: 'Leads sit in inboxes for hours, reps look up company info manually across tabs, duplicate contacts build up in the CRM, and warm prospects cool down before getting a reply.',
+            bullets: [
+              { label: 'Response Speed', value: '4–24 hours average first response' },
+              { label: 'Data Hygiene', value: 'Duplicate records and missing fields' },
+              { label: 'Lead Scoring', value: 'Manual sorting on every incoming lead' },
+              { label: 'Follow-Up', value: 'Forgotten tasks during busy weeks' }
+            ]
+          }
+        },
+        ops: {
+          title: 'Operations Hub in Telegram & Slack',
+          stack: ['n8n', 'Telegram / Slack API', 'Google Sheets / Notion', 'Webhooks'],
+          after: {
+            badge: 'AUTOMATED STATE • 10+ HRS/WK SAVED',
+            badgeClass: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/25',
+            summary: 'Founders and ops leads receive a scheduled morning digest with key numbers, pending items, and status updates—approving actions with one tap and getting alerts only when something needs attention.',
+            bullets: [
+              { label: 'Daily Visibility', value: 'Automated morning digest in Telegram or Slack' },
+              { label: 'Approvals', value: 'One-tap buttons trigger downstream workflows' },
+              { label: 'Error Handling', value: 'Instant alert only when an exception occurs' },
+              { label: 'Reporting', value: 'Zero manual Friday status compilation' }
+            ]
+          },
+          before: {
+            badge: 'MANUAL STATE • CONTEXT SWITCHING',
+            badgeClass: 'bg-rose-500/15 text-rose-300 border-rose-500/25',
+            summary: 'Leads check multiple tabs every morning, chase teammates for updates in chat, and spend hours compiling reports by hand at the end of the week.',
+            bullets: [
+              { label: 'Daily Visibility', value: 'Scattered across CRM, sheets, and tools' },
+              { label: 'Approvals', value: 'Slow back-and-forth across messages' },
+              { label: 'Error Handling', value: 'Broken steps noticed long after they happen' },
+              { label: 'Reporting', value: '2–3 hours of manual weekly data gathering' }
+            ]
+          }
+        }
+      };
+
+      let currentCase = 'intake';
+      let currentMode = 'after';
+
+      const caseTitleEl = document.getElementById('case-title');
+      const caseBadgeEl = document.getElementById('case-badge');
+      const caseStackEl = document.getElementById('case-stack');
+      const caseSummaryEl = document.getElementById('case-summary');
+      const caseBulletsEl = document.getElementById('case-bullets');
+      const toggleAfterBtn = document.getElementById('toggle-after');
+      const toggleBeforeBtn = document.getElementById('toggle-before');
+
+      function renderUseCase() {
+        const data = useCasesData[currentCase];
+        const state = data[currentMode];
+
+        caseTitleEl.textContent = data.title;
+        caseBadgeEl.textContent = state.badge;
+        caseBadgeEl.className = `inline-block text-xs font-mono px-2.5 py-1 rounded border mb-2 ${state.badgeClass}`;
+        caseSummaryEl.textContent = state.summary;
+
+        caseStackEl.innerHTML = data.stack
+          .map(tech => `<span class="px-2.5 py-1 rounded bg-[#0F1824] border border-[#1E2F42]">${tech}</span>`)
+          .join('');
+
+        caseBulletsEl.innerHTML = state.bullets
+          .map(item => `
+            <div class="p-4 rounded-xl bg-[#0A1018] border border-[#1E2F42]">
+              <div class="text-xs font-mono text-slate-400">${item.label}</div>
+              <div class="text-sm font-semibold text-white mt-1">${item.value}</div>
+            </div>
+          `)
+          .join('');
+
+        // Update active tab styling
+        document.querySelectorAll('.case-tab').forEach(tab => {
+          const isSelected = tab.dataset.case === currentCase;
+          if (isSelected) {
+            tab.className = 'case-tab w-full text-left p-4 rounded-xl border border-[#22D3EE]/60 bg-[#22D3EE]/10 transition cursor-pointer';
+          } else {
+            tab.className = 'case-tab w-full text-left p-4 rounded-xl border border-[#1E2F42] bg-[#131F2E]/85 hover:border-[#14B8A6]/40 transition cursor-pointer';
+          }
+        });
+
+        // Update Before/After button styling
+        if (currentMode === 'after') {
+          toggleAfterBtn.className = 'px-4 py-2 rounded-lg bg-[#22D3EE] text-slate-950 font-semibold text-xs sm:text-sm transition cursor-pointer';
+          toggleBeforeBtn.className = 'px-4 py-2 rounded-lg text-slate-400 hover:text-white font-medium text-xs sm:text-sm transition cursor-pointer';
+        } else {
+          toggleBeforeBtn.className = 'px-4 py-2 rounded-lg bg-rose-500 text-white font-semibold text-xs sm:text-sm transition cursor-pointer';
+          toggleAfterBtn.className = 'px-4 py-2 rounded-lg text-slate-400 hover:text-white font-medium text-xs sm:text-sm transition cursor-pointer';
+        }
+      }
+
+      document.querySelectorAll('.case-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          currentCase = tab.dataset.case;
+          renderUseCase();
+        });
+      });
+
+      toggleAfterBtn.addEventListener('click', () => {
+        currentMode = 'after';
+        renderUseCase();
+      });
+
+      toggleBeforeBtn.addEventListener('click', () => {
+        currentMode = 'before';
+        renderUseCase();
+      });
+
+      renderUseCase();
+
+      // 4. Webhook-Ready Contact Form
+      const webhookToggle = document.getElementById('webhook-toggle');
+      const webhookPanel = document.getElementById('webhook-panel');
+      const webhookArrow = document.getElementById('webhook-arrow');
+      const webhookUrlInput = document.getElementById('webhook-url');
+      const saveWebhookBtn = document.getElementById('save-webhook-btn');
+      const webhookStatus = document.getElementById('webhook-status');
+
+      // Load saved webhook if present
+      const savedWebhook = localStorage.getItem('vektorflows_webhook_url') || '';
+      if (savedWebhook) {
+        webhookUrlInput.value = savedWebhook;
+        webhookStatus.textContent = 'Mode: Live POST enabled -> ' + savedWebhook;
+        webhookStatus.className = 'text-[11px] font-mono text-emerald-400';
+      }
+
+      webhookToggle.addEventListener('click', () => {
+        const isHidden = webhookPanel.classList.toggle('hidden');
+        webhookArrow.textContent = isHidden ? '+ Expand' : '− Collapse';
+      });
+
+      saveWebhookBtn.addEventListener('click', () => {
+        const val = webhookUrlInput.value.trim();
+        if (val) {
+          localStorage.setItem('vektorflows_webhook_url', val);
+          webhookStatus.textContent = 'Mode: Live POST enabled -> ' + val;
+          webhookStatus.className = 'text-[11px] font-mono text-emerald-400';
+        } else {
+          localStorage.removeItem('vektorflows_webhook_url');
+          webhookStatus.textContent = 'Mode: Simulated JSON payload preview (no external webhook set).';
+          webhookStatus.className = 'text-[11px] font-mono text-slate-500';
+        }
+      });
+
+      const auditForm = document.getElementById('audit-form');
+      const formResult = document.getElementById('form-result');
+      const formResultTitle = document.getElementById('form-result-title');
+      const payloadPreview = document.getElementById('payload-preview');
+      const copyPayloadBtn = document.getElementById('copy-payload-btn');
+      const submitBtn = document.getElementById('submit-btn');
+
+      auditForm.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const payload = {
+          source: 'vektorflows.com',
+          timestamp: new Date().toISOString(),
+          lead: {
+            name: document.getElementById('lead-name').value.trim(),
+            email: document.getElementById('lead-email').value.trim(),
+            company: document.getElementById('lead-company').value.trim() || 'Not specified',
+            bottleneck: document.getElementById('lead-bottleneck').value,
+            brief: document.getElementById('lead-brief').value.trim()
+          }
+        };
+
+        const targetWebhook = localStorage.getItem('vektorflows_webhook_url');
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Dispatching...';
+
+        if (targetWebhook) {
+          try {
+            const res = await fetch(targetWebhook, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            formResultTitle.textContent = res.ok
+              ? 'Sent to your n8n/Make webhook!'
+              : `Webhook responded with status ${res.status}`;
+            formResult.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2';
+          } catch (err) {
+            formResultTitle.textContent = 'Network/CORS blocked live POST — payload captured below:';
+            formResult.className = 'rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2';
+          }
+        } else {
+          formResultTitle.textContent = 'Audit request ready! Webhook JSON payload preview:';
+          formResult.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2';
+        }
+
+        payloadPreview.textContent = JSON.stringify(payload, null, 2);
+        formResult.classList.remove('hidden');
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Send Workflow Audit Request';
+      });
+
+      copyPayloadBtn.addEventListener('click', () => {
+        const temp = document.createElement('textarea');
+        temp.value = payloadPreview.textContent;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand('copy');
+        document.body.removeChild(temp);
+        copyPayloadBtn.textContent = 'Copied!';
+        setTimeout(() => (copyPayloadBtn.textContent = 'Copy JSON'), 1500);
+      });
+    });
+  </script>
+</body>
+</html>
