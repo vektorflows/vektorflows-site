@@ -1084,7 +1084,8 @@
 
       renderUseCase();
 
-      // 4. Webhook-Ready Contact Form
+     // 4. Webhook-Ready Contact Form
+      const WH = 'https://vektorflow.app.n8n.cloud/webhook/vektorflows-site-lead';
       const webhookToggle = document.getElementById('webhook-toggle');
       const webhookPanel = document.getElementById('webhook-panel');
       const webhookArrow = document.getElementById('webhook-arrow');
@@ -1092,13 +1093,10 @@
       const saveWebhookBtn = document.getElementById('save-webhook-btn');
       const webhookStatus = document.getElementById('webhook-status');
 
-      // Load saved webhook if present
-      const savedWebhook = localStorage.getItem('vektorflows_webhook_url') || '';
-      if (savedWebhook) {
-        webhookUrlInput.value = savedWebhook;
-        webhookStatus.textContent = 'Mode: Live POST enabled -> ' + savedWebhook;
-        webhookStatus.className = 'text-[11px] font-mono text-emerald-400';
-      }
+      const savedWebhook = localStorage.getItem('vektorflows_webhook_url') || WH;
+      webhookUrlInput.value = savedWebhook;
+      webhookStatus.textContent = 'Mode: Live POST enabled -> ' + savedWebhook;
+      webhookStatus.className = 'text-[11px] font-mono text-emerald-400';
 
       webhookToggle.addEventListener('click', () => {
         const isHidden = webhookPanel.classList.toggle('hidden');
@@ -1106,16 +1104,11 @@
       });
 
       saveWebhookBtn.addEventListener('click', () => {
-        const val = webhookUrlInput.value.trim();
-        if (val) {
-          localStorage.setItem('vektorflows_webhook_url', val);
-          webhookStatus.textContent = 'Mode: Live POST enabled -> ' + val;
-          webhookStatus.className = 'text-[11px] font-mono text-emerald-400';
-        } else {
-          localStorage.removeItem('vektorflows_webhook_url');
-          webhookStatus.textContent = 'Mode: Simulated JSON payload preview (no external webhook set).';
-          webhookStatus.className = 'text-[11px] font-mono text-slate-500';
-        }
+        const val = webhookUrlInput.value.trim() || WH;
+        localStorage.setItem('vektorflows_webhook_url', val);
+        webhookUrlInput.value = val;
+        webhookStatus.textContent = 'Mode: Live POST enabled -> ' + val;
+        webhookStatus.className = 'text-[11px] font-mono text-emerald-400';
       });
 
       const auditForm = document.getElementById('audit-form');
@@ -1138,31 +1131,21 @@
             brief: document.getElementById('lead-brief').value.trim()
           }
         };
-
-        const targetWebhook = localStorage.getItem('vektorflows_webhook_url');
+        const url = localStorage.getItem('vektorflows_webhook_url') || WH;
         submitBtn.disabled = true;
         submitBtn.textContent = 'Dispatching...';
-
-        if (targetWebhook) {
-          try {
-            const res = await fetch(targetWebhook, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(payload)
-            });
-            formResultTitle.textContent = res.ok
-              ? 'Sent to your n8n/Make webhook!'
-              : `Webhook responded with status ${res.status}`;
-            formResult.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2';
-          } catch (err) {
-            formResultTitle.textContent = 'Network/CORS blocked live POST — payload captured below:';
-            formResult.className = 'rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2';
-          }
-        } else {
-          formResultTitle.textContent = 'Audit request ready! Webhook JSON payload preview:';
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          formResultTitle.textContent = res.ok ? 'Sent to n8n webhook!' : 'Status ' + res.status;
           formResult.className = 'rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 space-y-2';
+        } catch (err) {
+          formResultTitle.textContent = 'POST failed — payload below:';
+          formResult.className = 'rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 space-y-2';
         }
-
         payloadPreview.textContent = JSON.stringify(payload, null, 2);
         formResult.classList.remove('hidden');
         submitBtn.disabled = false;
@@ -1170,12 +1153,12 @@
       });
 
       copyPayloadBtn.addEventListener('click', () => {
-        const temp = document.createElement('textarea');
-        temp.value = payloadPreview.textContent;
-        document.body.appendChild(temp);
-        temp.select();
+        const t = document.createElement('textarea');
+        t.value = payloadPreview.textContent;
+        document.body.appendChild(t);
+        t.select();
         document.execCommand('copy');
-        document.body.removeChild(temp);
+        document.body.removeChild(t);
         copyPayloadBtn.textContent = 'Copied!';
         setTimeout(() => (copyPayloadBtn.textContent = 'Copy JSON'), 1500);
       });
